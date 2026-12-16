@@ -219,8 +219,6 @@ export function paintScene(scene) {
 
 // ---- the frame --------------------------------------------------------------
 
-const QUADRANT_LABELS = ['TOP-LEFT', 'TOP-RIGHT', 'BOTTOM-LEFT', 'BOTTOM-RIGHT'];
-
 function quadrantRect(q) {
   return { x: (q % 2) * (PANEL.width / 2), y: Math.floor(q / 2) * (PANEL.height / 2), w: PANEL.width / 2, h: PANEL.height / 2 };
 }
@@ -251,23 +249,22 @@ export function createRenderer(canvas) {
   }
 
   function drawHud(v) {
-    text("IT'S SPREADING", 20, 30, 30, PALETTE.text);
-    text('the right picture is lying', 20, 60, 15, PALETTE.muted, 'left', 'normal');
-    // The big remaining counter: unfound / limit.
+    // Two quiet lines, one hero: the remaining counter runs the header.
+    text("IT'S SPREADING", 20, 22, 22, PALETTE.text);
+    text(`SCORE ${v.score}`, 1260, 22, 18, PALETTE.muted, 'right');
     const danger = v.unfound >= MAX_UNFOUND - 2;
-    text(`DIFFERENCES ${v.unfound}/${MAX_UNFOUND}`, 470, 42, 34, danger ? PALETTE.danger : PALETTE.text, 'center');
-    text(`WAVE ${v.wave}/3`, 700, 42, 24, PALETTE.gold, 'center');
-    if (v.screen === SCREEN_PLAY && v.hasNext) {
-      const secs = Math.max(0, Math.ceil(v.nextIn));
-      text(`NEXT IN ${secs}s`, 862, 42, 30, v.nextIn <= TELEGRAPH_SECONDS ? PALETTE.danger : PALETTE.text, 'center');
-    } else if (v.screen === SCREEN_PLAY) {
-      text('CLEAR THE REST!', 880, 42, 28, PALETTE.good, 'center');
-      text(`SCORE ${v.score}`, 1080, 42, 22, PALETTE.text, 'center');
+    if (v.screen === SCREEN_PLAY) {
+      text(`DIFFERENCES ${v.unfound}/${MAX_UNFOUND}`, 20, 60, 38, danger ? PALETTE.danger : PALETTE.text);
+      if (v.hasNext) {
+        const secs = Math.max(0, Math.ceil(v.nextIn));
+        text(`NEXT IN ${secs}s`, 820, 60, 26, v.nextIn <= TELEGRAPH_SECONDS ? PALETTE.danger : PALETTE.text, 'center');
+      } else {
+        text('CLEAR THE REST!', 820, 60, 26, PALETTE.good, 'center');
+      }
+      text(`WAVE ${v.wave}/3`, 1260, 60, 20, PALETTE.gold, 'right');
     } else {
-      text(`FOUND ${v.foundCount}`, 880, 42, 26, PALETTE.good, 'center');
-      text(`SCORE ${v.score}`, 1080, 42, 26, PALETTE.text, 'center');
+      text(`FOUND ${v.foundCount}`, 20, 60, 30, PALETTE.good);
     }
-    if (v.screen === SCREEN_PLAY) text(`SCORE ${v.score}`, 1260, 42, 20, PALETTE.muted, 'right');
   }
 
   function drawMarker(x, y, color, radius, t) {
@@ -332,7 +329,7 @@ export function createRenderer(canvas) {
       ctx.stroke();
     }
     ctx.restore();
-    text(isRight ? 'RIGHT — the lying picture' : 'LEFT — the true market', originX + PANEL.width / 2, PANEL.y - 12, 15, PALETTE.muted, 'center', 'normal');
+    text(isRight ? 'RIGHT — the lying picture' : 'LEFT — the true market', originX + PANEL.width / 2, PANEL.y + 16, 15, PALETTE.muted, 'center', 'normal');
   }
 
   function drawLoupe(v) {
