@@ -351,7 +351,7 @@ export function createRenderer(canvas) {
   }
 
   function drawPanelBox(title, lines, prompt, accent) {
-    const w = 640; const h = 150 + lines.length * 34 + 60;
+    const w = 880; const h = 150 + lines.length * 34 + 60;
     const x = (FIELD.width - w) / 2; const y = (FIELD.height - h) / 2;
     ctx.fillStyle = 'rgba(8,9,14,0.68)';
     ctx.fillRect(0, 0, FIELD.width, FIELD.height);
@@ -359,7 +359,12 @@ export function createRenderer(canvas) {
     ctx.fillStyle = '#1d2230'; ctx.fill();
     ctx.strokeStyle = accent; ctx.lineWidth = 2.5; ctx.stroke();
     text(title, FIELD.width / 2, y + 62, 42, accent, 'center');
-    lines.forEach((line, i) => text(line, FIELD.width / 2, y + 118 + i * 34, 20, PALETTE.text, 'center', 'normal'));
+    // Body lines must never spill out of the box: shrink to fit the widest.
+    let bodySize = 20;
+    ctx.font = `${bodySize}px ${FONT}`;
+    const widest = Math.max(...lines.map((line) => ctx.measureText(line).width));
+    if (widest > w - 48) bodySize = Math.max(14, Math.floor(bodySize * (w - 48) / widest));
+    lines.forEach((line, i) => text(line, FIELD.width / 2, y + 118 + i * 34, bodySize, PALETTE.text, 'center', 'normal'));
     text(prompt, FIELD.width / 2, y + h - 36, 21, PALETTE.gold, 'center');
   }
 
@@ -376,7 +381,8 @@ export function createRenderer(canvas) {
     text('Click a difference in either picture  ·  H hint (next comes sooner)  ·  P pause  ·  M mute  ·  hover = x2 loupe', FIELD.width / 2, HUD.helpY + 22, 16, PALETTE.muted, 'center', 'normal');
     if (v.screen === SCREEN_TITLE) {
       drawPanelBox("IT'S SPREADING", [
-        'The right market is a fake. A new difference spreads into it every few seconds.',
+        'The right market is a fake.',
+        'A new difference spreads into it every few seconds.',
         'The glitch shows which quarter it will land in. NEXT IN counts it down.',
         `Let ${MAX_UNFOUND} pile up and the market is lost. Clear all 3 waves to win.`,
       ], 'Click or press Space to start', PALETTE.gold);
