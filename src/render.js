@@ -260,7 +260,6 @@ export function createRenderer(canvas) {
     if (v.screen === SCREEN_PLAY && v.hasNext) {
       const secs = Math.max(0, Math.ceil(v.nextIn));
       text(`NEXT IN ${secs}s`, 862, 42, 30, v.nextIn <= TELEGRAPH_SECONDS ? PALETTE.danger : PALETTE.text, 'center');
-      text(`next: ${QUADRANT_LABELS[v.nextQuadrant]}`, 1078, 42, 18, PALETTE.muted, 'center');
     } else if (v.screen === SCREEN_PLAY) {
       text('CLEAR THE REST!', 880, 42, 28, PALETTE.good, 'center');
       text(`SCORE ${v.score}`, 1080, 42, 22, PALETTE.text, 'center');
